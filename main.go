@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strconv"
 	"time"
 
 	"github.com/nxadm/tail"
@@ -75,6 +76,15 @@ func catch() {
 }
 
 func monitorAudio() {
+	loudVal := 40
+	th := os.Getenv("THRESHOLD")
+	if len(th) > 0 {
+		int1, err := strconv.ParseInt(th, 6, 12)
+		if err == nil {
+			loudVal = int(int1)
+		}
+	}
+	fmt.Printf("Using %d for loud threshold", loudVal)
 	fmt.Printf("waiting 5 sec\n")
 	fmt.Printf("ensure keyboard focus is on Wow\n")
 	time.Sleep(5 * time.Second)
@@ -95,7 +105,7 @@ func monitorAudio() {
 			}
 			if time.Since(capStart) > (time.Second * 40) {
 				// Reset
-				fmt.Printf("1 min reset\n")
+				fmt.Printf("40 second reset\n")
 				stopCapture()
 				cast()
 				startCapture()
@@ -115,7 +125,7 @@ func monitorAudio() {
 					}
 				}
 				vol := total / len(line.Text)
-				if vol > 40 {
+				if vol > loudVal {
 					loudCount += 1
 					fmt.Printf("%v Loud\n", vol)
 				} else {
